@@ -36,7 +36,7 @@ class AnnouncementController extends Controller
     }
 
     /**
-     * POST /api/v1/announcements  [student or admin]
+     * POST /api/v1/announcements  [admin only]
      * Create a new announcement.
      */
     public function store(Request $request): JsonResponse
@@ -106,19 +106,13 @@ class AnnouncementController extends Controller
     }
 
     /**
-     * DELETE /api/v1/announcements/{id}  [owner student or admin]
-     * Students may delete their own announcements; admins may delete any.
+     * DELETE /api/v1/announcements/{id}  [admin only]
      */
-    public function destroy(Request $request, string $id): JsonResponse
+    public function destroy(string $id): JsonResponse
     {
         $a = Announcement::find($id);
         if (! $a) {
             return $this->notFoundResponse('Announcement');
-        }
-
-        $user = $request->user();
-        if (! $user->isAdmin() && (! $user->isStudent() || $a->user_id !== $user->id)) {
-            return $this->forbiddenResponse('You may only delete your own announcements.');
         }
 
         $title = $a->title;

@@ -21,7 +21,8 @@ public function run(): void {
         AnnouncementSeeder::class, 
         EventSeeder::class, 
         ScheduleSeeder::class, 
-        NotificationSeeder::class, 
+        NotificationSeeder::class,
+        StudentSeeder::class,
     ]); 
 } 
 }

@@ -41,7 +41,10 @@ class AuthController extends Controller
             'role'       => 'student', // new registrations are always students
         ]);
 
-        $token = $user->createToken('campusconnect-mobile')->plainTextToken;
+        $token = $user->createToken(
+            'campusconnect-mobile',
+            $this->tokenAbilities($user)
+        )->plainTextToken;
 
         return $this->createdResponse(
             [
@@ -77,7 +80,10 @@ class AuthController extends Controller
         // Single-session enforcement: revoke all existing tokens before issuing new one
         $user->tokens()->delete();
 
-        $token = $user->createToken('campusconnect-mobile')->plainTextToken;
+        $token = $user->createToken(
+            'campusconnect-mobile',
+            $this->tokenAbilities($user)
+        )->plainTextToken;
 
         return $this->successResponse(
             [
@@ -168,5 +174,40 @@ class AuthController extends Controller
             'created_at' => $user->created_at->toDateTimeString(),
             'updated_at' => $user->updated_at->toDateTimeString(),
         ];
+    }
+
+    /**
+     * Limit mobile tokens to the abilities granted to the user's role.
+     */
+    private function tokenAbilities(User $user): array
+    {
+        if ($user->isAdmin()) {
+            return ['*'];
+        }
+
+        if ($user->isFaculty()) {
+            return [
+                'announcements:read',
+                'events:read',
+                'events:write',
+                'notifications:read',
+                'notifications:write',
+                'chatbot:use',
+            ];
+        }
+
+        if ($user->isStudent()) {
+            return [
+                'announcements:read',
+                'events:read',
+                'events:rsvp',
+                'schedule:read',
+                'notifications:read',
+                'notifications:write',
+                'chatbot:use',
+            ];
+        }
+
+        return [];
     }
 }

@@ -10,7 +10,7 @@ class AnnouncementCreationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_student_can_create_an_announcement(): void
+    public function test_student_cannot_create_an_announcement(): void
     {
         $student = User::factory()->create(['role' => 'student']);
 
@@ -18,17 +18,11 @@ class AnnouncementCreationTest extends TestCase
             'title' => 'Study group',
             'body' => 'Join us after class.',
             'category' => 'academic',
-            'user_id' => 999,
         ]);
 
-        $response->assertCreated()
-            ->assertJsonPath('data.user_id', $student->id);
+        $response->assertForbidden();
 
-        $this->assertDatabaseHas('announcements', [
-            'title' => 'Study group',
-            'user_id' => $student->id,
-        ]);
-        $this->assertDatabaseMissing('announcements', ['user_id' => 999]);
+        $this->assertDatabaseCount('announcements', 0);
     }
 
     public function test_admin_can_still_create_an_announcement(): void
